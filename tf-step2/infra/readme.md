@@ -1,38 +1,40 @@
-# 초반 세팅
-- 좌측 하단 main 버튼에서 브랜치 새로 생성
-- 브랜치 변경해서 저장
-
 # 목표
- - 테라폼 작성시 사용하는 주요 문법
+- 테라폼 작성시 사용하는 주요 문법
+
 # 구조1
 ```
 /tf-step2
+L infra
     L version.tf    : 테라폼 작성시 사용되는 s/w의 버전, 필수
     L provider.tf   : aws 공급자에 대한 정보 기술, 필수
-L readme.md         : 설명 파일
+L readme.md         : 설명파일
 ```
+
 # 실행(인프라 구성 절차)
-- 현재 위치 + 인프라 구성 파일의 경로에 따라(-chdir) 옵션 사용할 수 있음
+- 현재위치 + 인프라 구성 파일의 경로에 따라 (-chdir) 옵션 사용할 수 있음
 - 초기화
 ```
 # ps
-terraform -chdir=./tf-step2/infra init
+terraform "-chdir=./tf-step2/infra" init
 terraform -chdir="C:\Users\Dell 3571\Desktop\workspaces\tf_project\tf-step2\infra" init
-# chdir (디렉토리 변경)
 
 # cmd or mac terminal or git bash
 terraform -chdir=./tf-step2/infra init
 ```
+
 # 구조2
 ```
 /tf-step2
+L infra
     L version.tf
     L provider.tf
     L variable.tf                   : 변수 정의
-    L terraform.tfvars, dev.tfvars  : 변수 정의 
-L readme.md         
+    L terraform.tfvars, dev.tfvars  : 변수 정의
+L readme.md
 ```
+
 # 변수(variable)
+- global 유형
 - 타입 -> 값의 형태로 결정
     ```
     string, number, bool, list, map, object
@@ -40,33 +42,119 @@ L readme.md
 - 의미
     - 재사용되는 값을 변수로 정의하여 일괄관리 활용
         - 여러 tf 파일에 걸쳐서 사용 가능
+        - variable.tf 기본 작성
         - 실행
+        ```
+        # 최초 1회
+        terraform -chdir=./tf-step2/infra init
         # 포멧 맞추기
-        terraform "-chdir =./tf-step2/infra" fmt
-        #
-        terraform "-chdir=./tf-step2/infra" validate
-        #
-        terraform "-chdir=./tf-step2/infra" plan
-        #
-        terraform -chdir =./tf-step2/infra apply
-
-
-
-    - 외부(tf이외)에서 받아오는 값(*.tfvars), 입력 값 대응(-var 옵션)
-        - CLI 적용시 변수값 전달 (테스트) => "- var" 적용
-        
+        terraform -chdir=./tf-step2/infra fmt
+        # 유효성 검사
+        terraform -chdir=./tf-step2/infra validate
+        # 플랫
+        terraform -chdir=./tf-step2/infra plan
+        # 적용
+        terraform -chdir=./tf-step2/infra apply
+        ---
+        Outputs:
+            age = 100
+            books = [
+                "1",
+                "2",
+            ]
+            is_old = false
+            name = "테라폼"
+            stations = {
+                "A" = "영등포역"
+                "B" = 100
+            }        
         ```
-        terraform -chdir =./tf-step2/infra apply -var = "age=99" -var="is_old=true" # 위에 네개 잡고 여기로 오세요
-
-        ```
-        - tfvars : 외부에서 환경변수로 직접 설정한 값 (기본 값)
-        ```
+    - 외부(tf이외 파일)에서 받아오는 값(*.tfvars), 입력값 대응(-var 옵션)
+        - CLI 적용시 변수값 전달(테스트) => "-var" 적용
+            ```
+            terraform -chdir=./tf-step2/infra apply -var="age=99" -var="is_old=true"
+            ---
+            age = "99"          <- 전달값으로 변경됨
+            ...
+            is_old = "true"     <- 전달값으로 변경됨
+            ...
+            ```
+        - tfvars : 외부에서 환경변수로 직접 설정한값 (기본값)
+            - terraform.tfvars 변수 추가
+            ```
             # 기본적으로 읽어서 변수로 설정
-            # 변수로 선언되어 있어야 의미를 가진다
-            # validate 처리시 경고는 발생하나 오류는 아님, 처리를 못할 뿐
-                environment = "dev"
-                instance_count = 1
-                # 변수로 선언되어 있음으로 반영되었음 (50이란 값으로 최종)
-                age = 50
+            environment     = "dev"
+            instance_count  = 1
+            age             = 50
+            ```
+            - 실행
+            ```
+            terraform -chdir=./tf-step2/infra apply
+            ```
+        - dev.tfvars 내용 기술
+            - variable.tf에 environment, instance_count 변수 선언
+            - dev.tfvars 내용 기술
+            ```
+            environment    = "prod"
+            instance_count = 4
+            ```
+            - 적용
+            ```
+                # dev.tfvars : 특정 환경(개발, 배포,...)의 변수값으로 인프라 구성하시오
+                terraform -chdir=./tf-step2/infra apply -var-file="dev.tfvars"
+                ---
+                ...
+                environment = "prod" <- 지정한 tfvars의 값이 반영되었음
+                instance_count = 4   <- 지정한 tfvars의 값이 반영되었음
+                ...
+            ```
+    - 적용시 입력(사용자 인터렉션) 
+        - 변수 선언하되, 기본값 부여 x
         ```
-        - tf 파일에서 중복되는 변수가 있다면 tf에서 커스텀
+        terraform -chdir=./tf-step2/infra apply
+        ---
+        var.my_port
+        입력 테스트용 포트 <- 실행할때 마다 다른 값을 반영할 수 있음
+
+        Enter a value: 8080
+        ...
+
+        ```
+
+# locals
+- tf 내부에서만 사용하는 `상수`, 계산값등 정의, 외부에서 수정(global) x
+- 태그명, 이름조합, 계산결과등 유용하게 활용
+- 작성 및 실행
+```
+# -auto-approve : yes 생략(무조건 동의) -> 위험함
+terraform -chdir=./tf-step2/infra apply -auto-approve
+---
+...
+local_value = "인프라 자동화-dev-dev"   <- 동적 구성
+...
+```
+
+# 구조3
+```
+/tf-step2
+L infra
+    L ...
+    L locals.tf : 단독 관리 혹은, 필요한 tf 내부에서 정의 가능함
+L ...
+```
+
+# function 함수
+
+# for_each (반복)
+
+# count (반복의 수)
+
+# Dynamic (반복)
+
+# depends_on 
+
+# lifecycle
+
+# workspace (작업 공간)
+
+# state (리소스 상태 조회)
