@@ -1,2 +1,2 @@
-environment ="prod"
-instance_count =4
+environment    = "prod"
+instance_count = 4
