@@ -100,7 +100,17 @@
                 - 직접 구성(스펙에 맞춰)
 
 
-
+## CIDR
+- vpc 구성 시 IP 주소 범위 지정
+- CIDR(Classless Inter-Domain Routing) 규칙 지정 65536개 IP를 구성할 수 있다.
+- CIDR 블록 크기는 '/값'에 의해 결정
+- 예시
+```
+10.0.0.0/16: 해석 => 16비트(앞에서부터) 고정, 뒤의 2자리(16비트)만 커스텀 가능
+10.0.0.10       -> ok
+10.0.1.10       -> ok
+10.0.255.254    -> ok
+10.1.0.10       -> X
 
 # 구조
 ```
@@ -108,8 +118,17 @@
 L provider.tf
 L version.tf
 L variable.tf
-L vpc.tf
+L vpc.tf                :vpc 구성
 
 L output.tf
 ```
 
+# 인프라 구성
+```
+# 초기화
+terraform -chdir=./tf-step3/infra init
+# 포멧팅
+terraform -chdir=./tf-step3/infra fmt
+# 유효성
+terraform -chdir=./tf-step3/infra validate
+```
