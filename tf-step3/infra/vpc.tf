@@ -19,21 +19,33 @@ resource "aws_subnet" "public" {
  # 암묵적 의존성 -> 서브넷은 반드시 vpc 소속임 -> vpc 먼저 생성되어야함
  vpc_id = aws_vpc.ai-cp2-09-vpc.id
  # CIDR 가용영역 설정, VPC 보다 작게 구성, 10.0.1 고정하겠다 (24비트 고정 ) -> IP는 총 256개 가능함(0~255)
- cidr_block = "10.0.1.0/"
+ cidr_block = "10.0.1.0/24"
  # 가용 영역(AZ) 지정 (리전 + a|b|c|d) -> a동으로 저정 -> 서브ㅔㄴㅅ 1세트만 만들겠다의도
  availability_zone = "ap-northeast-2a"
  # 퍼블릭 IP 할당 될수 있다 -> map 형태로  관리하겠다
  map_public_ip_on_launch = true
 }
 
-# # 3. IGW 생성
-# resource "aws_internet_gateway" "public" {
-  
-# }
-# # 4. 라우트 테이블 생성
-# resource "aws_route_table" "public" {
-  
-# }
+# 3. IGW 생성
+resource "aws_internet_gateway" "public" {
+ # name tag
+ tags = {
+    Name = "ai-cp2-09-igw"
+ }  
+ vpc_id = aws_vpc.ai-cp2-09-vpc.id
+}
+# 4. 라우트 테이블 생성
+resource "aws_route_table" "public" {
+ tags = {
+    Name = "ai-cp2-09-pubilc-rt"
+ }
+ vpc_id = aws_vpc.ai-cp2-09-vpc.id
+ # 라우트 정보
+ route = {
+    cidr_block = "0.0.0.0/0"    # 모든대역폭
+    gateway_id = aws_internet_gateway.public.id
+ }
+}
 # # 5. 연결 생성
 # resource "aws_route_table_association" "public" {
   
