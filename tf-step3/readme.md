@@ -108,6 +108,8 @@
 L provider.tf
 L version.tf
 L variable.tf
+L vpc.tf
 
 L output.tf
 ```
+
