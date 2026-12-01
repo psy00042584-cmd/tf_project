@@ -5,11 +5,11 @@ locals {
         web = {
             ingress ={
                 ssh ={
-                    prot =22,
+                    port =22,
                     cidr =["0.0.0.0/0"]
                 }
                 http ={
-                    prot =80,
+                    port =80,
                     cidr =["0.0.0.0/0"]
                 }
             }
@@ -18,7 +18,7 @@ locals {
             ingress ={
                 # web => was
                 ssh ={
-                    prot =22,
+                    port =22,
                     cidr =["0.0.0.0/0"]
                 }
                 # web -> 진입 -> 방식 변경
@@ -32,7 +32,7 @@ locals {
             ingress ={
                 # 관리 : web => db
                 ssh ={
-                    prot =22,
+                    port =22,
                     cidr =["0.0.0.0/0"]
                 }
                 # web -> 진입 -> 방식 변경
@@ -58,8 +58,8 @@ resource "aws_security_group" "sg" {
     for_each = each.value.ingress
     content {
       from_port = ingress.value.port
-      to_port = ingress.value.port
-      protocol = "tcp" #고정값
+      to_port   = ingress.value.port
+      protocol  = "tcp" #고정값
       cidr_blocks = ingress.value.cidr
     }
   }

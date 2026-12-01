@@ -3,7 +3,7 @@
 locals {
   servers = {
     web ={
-        subnet = aws_subnet.pubilc.id
+        subnet = aws_subnet.public.id
         sg     = aws_security_group.sg["web"].id
     }
     was ={
