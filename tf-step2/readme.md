@@ -240,15 +240,15 @@ L ...
         aws ec2 대시보드 확인 > 동일한 이름으로 인스턴스 생성되었음
             => 인스턴스간 구분 x => 해결 :
                 tags = {
-                    Name = "ai-cp2-15-ec2-${count.index+1}"
+                    Name = "ai-cp2-09-ec2-${count.index+1}"
                 }
                 ---
                 + tags   = {
-                    + "Name" = "ai-cp2-15-ec2-1"
+                    + "Name" = "ai-cp2-09-ec2-1"
                 }
                 ...
                 + tags   = {
-                    + "Name" = "ai-cp2-15-ec2-2"
+                    + "Name" = "ai-cp2-09-ec2-2"
                 }
             => 해결(x) : 공용접두사(name_prefix=>sg에서가능) + 해시값 
         ---
@@ -292,8 +292,8 @@ terraform -chdir=./tf-step2/count plan
         - 기타, 프로젝트상 영속 저장 처리가 필요한 것들
         - 예시
         ```
-        resource "aws_eip" "ai-cp2-15-eip" {
-            instance = aws_instance.ai-cp2-15-ec2.id
+        resource "aws_eip" "ai-cp2-09-eip" {
+            instance = aws_instance.ai-cp2-09-ec2.id
             domain   = "vpc"
             # EIP 삭제하지 않는다 ---------------
             lifecycle {

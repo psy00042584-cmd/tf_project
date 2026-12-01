@@ -8,9 +8,9 @@ data "aws_subnets" "default" {
     values = [data.aws_vpc.default.id]
   }
 }
-# resource "aws_security_group" "ai-cp2-15-sg" {
-#   name        = "ai-cp2-15-sg"
-#   description = "ai-cp2-15 security group"
+# resource "aws_security_group" "ai-cp2-09-sg" {
+#   name        = "ai-cp2-09-sg"
+#   description = "ai-cp2-09 security group"
 #   vpc_id      = data.aws_vpc.default.id
 #   ingress {
 #     protocol    = "tcp"
@@ -44,9 +44,9 @@ data "aws_subnets" "default" {
 locals {
   ports = [22, 80, 443]
 }
-resource "aws_security_group" "ai-cp2-15-sg" {
-  name        = "ai-cp2-15-sg"
-  description = "ai-cp2-15 security group"
+resource "aws_security_group" "ai-cp2-09-sg" {
+  name        = "ai-cp2-09-sg"
+  description = "ai-cp2-09 security group"
   vpc_id      = data.aws_vpc.default.id    
   dynamic "ingress" {
     for_each = local.ports # 값의 개수만큼 반복 => 3회
@@ -79,10 +79,10 @@ data "aws_ami" "amazon_linux" {
 }
 resource "aws_instance" "ai-cp2-15-ec2" {
   # 명시적으로 선언 => ec2 만들기 전에 보안그룹이 먼저 생성된다!!
-  depends_on = [ aws_security_group.ai-cp2-15-sg ]
+  depends_on = [ aws_security_group.ai-cp2-09-sg ]
   tags = {
     # 리소스별 고유한 이름 부여
-    Name = "ai-cp2-15-ec2-${count.index+1}"
+    Name = "ai-cp2-09-ec2-${count.index+1}"
   }
   ami           = data.aws_ami.amazon_linux.id
   instance_type = var.instance_type
@@ -90,14 +90,14 @@ resource "aws_instance" "ai-cp2-15-ec2" {
   # 암묵적 선언, 서브넷이 먼저 생성되어 있어야 한다 -> 그래야 id값 사용
   subnet_id     = data.aws_subnets.default.ids[0] # a,b,c,d중 첫번재
   vpc_security_group_ids = [
-    aws_security_group.ai-cp2-15-sg.id
+    aws_security_group.ai-cp2-09-sg.id
   ]
   # 동일 스펙의 ec2를 N개 구성하고 싶다면 count=n
   count = 2
 }
 # 서울 리전의 쿼터 수 고려하여 배제
-# resource "aws_eip" "ai-cp2-15-eip" {
-#   instance = aws_instance.ai-cp2-15-ec2.id
+# resource "aws_eip" "ai-cp2-09-eip" {
+#   instance = aws_instance.ai-cp2-09-ec2.id
 #   domain   = "vpc"
 #   # EIP 삭제하지 않는다
 #   lifecycle {

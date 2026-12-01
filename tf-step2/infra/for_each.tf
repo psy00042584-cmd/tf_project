@@ -7,11 +7,11 @@ locals {
   }
 }
 
-output "servers_spec" {  
+output "servers_spec" {
   value = {
     # 출력을 위해 for 활용
     # 반복을 통해서 key, value 획득
-    for name, type in local.servers:
+    for name, type in local.servers :
     # 변수값은 직접 사용, 문자열내에서는 ${변수} 활용
     name => "서버명: ${name}, 인스턴스: ${type}"
   }
