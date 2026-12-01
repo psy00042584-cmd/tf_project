@@ -40,13 +40,14 @@ resource "aws_route_table" "public" {
     Name = "ai-cp2-09-pubilc-rt"
  }
  vpc_id = aws_vpc.ai-cp2-09-vpc.id
- # 라우트 정보
+ # 라우트 정보(igw <-> 라우트 테이블 연결)
  route {
     cidr_block = "0.0.0.0/0"    # 모든대역폭
     gateway_id = aws_internet_gateway.public.id
  }
 }
-# # 5. 연결 생성
-# resource "aws_route_table_association" "public" {
-  
-# }
+# 5. 연결 생성 (퍼블릭 서브넷 -> 라우트 테이블 연결)
+resource "aws_route_table_association" "public" {
+  subnet_id = aws_subnet.public.id
+  route_table_id = aws_route_table.public.id
+}
