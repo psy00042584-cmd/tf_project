@@ -176,6 +176,7 @@ L provider.tf
 L version.tf
 L variable.tf
 L vpc.tf                :vpc 구성
+L main.tf               :
 
 L output.tf
 ```
