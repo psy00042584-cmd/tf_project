@@ -1,0 +1,65 @@
+# 목표 시스템
+```
+                    Internet
+                        │
+                Internet Gateway
+                        │
+                Public Route Table
+                        │
+      ┌─────────────────┴─────────────────┐
+      │                                   │
+ Public Subnet (10.0.1.0/24)        Private Subnet (10.0.2.0/24) 
+      │                                   │
+      │                                   │
+ ┌────────────┐                    ┌────────────┐
+ │ Web EC2    │                    │ WAS EC2    │
+ │ nginx      │     -(SSH)->       │ FastAPI    │
+ └────────────┘                    └────────────┘
+                                          │
+                                    ┌────────────┐
+                                    │ DB EC2     │
+                                    │ mysql      │
+                                    └────────────┘
+```
+
+# 리소스 구성
+```
+AWS
+L VPC
+    L Internet Gateway
+        L Public Route Table
+            L public subnet
+                L EC2(web) - SG(22,80,443) - EIP
+-------------------------------------------------
+    L Nat Gateway
+        L private Route Table
+            L private subnet
+                L EC2 (was) - SG(22,8000)
+                L EC2 (db)  - SG(22,3306)   or RDS
+```
+
+# 구성상 특징
+- 반복
+    - locals, for_each, dynamic 활용
+- SG
+    - 반복
+        - SG(22,80,443)
+        - SG(22, 8000)
+        - SG(22, 3306)
+- EC2
+    - 반복
+        - 인스턴스 유형 상이 예측, 소속 서브넷, sg가 상이함
+
+# 인프라 구성 파일
+```
+/
+L infra
+    L version.tf
+    L provider.tf
+    L variables.tf
+    L vpc.tf        : 네트워크 (vpc, subnet, igw, nat, routetable, routetable alloc..)
+    L sg.tf         : 보안그룹 (sg)
+    L ec2.tf        : ec2     (ec2, ami, eip)
+
+
+    L outputs.tf
