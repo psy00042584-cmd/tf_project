@@ -8,53 +8,67 @@ resource "aws_vpc" "ai-cp2-09-vpc" {
   cidr_block = "10.0.0.0/16"
   # 구성 상 설정
   enable_dns_hostnames = true
-  enable_dns_support = true
+  enable_dns_support   = true
 }
 #---------------------------------------------
 # 2. 퍼블릭 서브넷
 # 2. 서브넷 생성
 resource "aws_subnet" "public" {
-    # name tag
- tags = {
+  # name tag
+  tags = {
     Name = "ai-cp2-09-public-subnet"
- } 
- vpc_id = aws_vpc.ai-cp2-09-vpc.id
- cidr_block = "10.0.1.0/24"
- availability_zone = "ap-northeast-2a"
- map_public_ip_on_launch = true
+  }
+  vpc_id                  = aws_vpc.ai-cp2-09-vpc.id
+  cidr_block              = "10.0.1.0/24"
+  availability_zone       = "ap-northeast-2a"
+  map_public_ip_on_launch = true
 }
 # 3. 인터넷 게이트웨이
 resource "aws_internet_gateway" "public" {
- # name tag
- tags = {
+  # name tag
+  tags = {
     Name = "ai-cp2-09-igw"
- }  
- vpc_id = aws_vpc.ai-cp2-09-vpc.id
+  }
+  vpc_id = aws_vpc.ai-cp2-09-vpc.id
 }
 # 4. 라우트 테이블 (igw와 라우트 테이블 연결)
+resource "aws_route_table" "public" {
+  tags = {
+    Name = "ai-cp2-09-pubilc-rt"
+  }
+  vpc_id = aws_vpc.ai-cp2-09-vpc.id
+  route {
+    cidr_block = "0.0.0.0/0" # 모든대역폭
+    gateway_id = aws_internet_gateway.public.id
+  }
+}
 # 5. 라우트 테이블과 퍼블릭 서브넷 연결
+resource "aws_route_table_association" "public" {
+  subnet_id      = aws_subnet.public.id
+  route_table_id = aws_route_table.public.id
+}
 #---------------------------------------------
 # 6. 프라이빗 서브넷
-resource "aws_subnet" "private" {      # 이름 교체
- tags = {
-    Name = "ai-cp2-09-private-subnet"  # 이름 교체
- } 
- vpc_id = aws_vpc.ai-cp2-09-vpc.id
- cidr_block = "10.0.2.0/24"            # CIDR 교체
- availability_zone = "ap-northeast-2a"
- # map_public_ip_on_launch = true      # 제외
+resource "aws_subnet" "private" { # 이름 교체
+  tags = {
+    Name = "ai-cp2-09-private-subnet" # 이름 교체
+  }
+  vpc_id            = aws_vpc.ai-cp2-09-vpc.id
+  cidr_block        = "10.0.2.0/24" # CIDR 교체
+  availability_zone = "ap-northeast-2a"
+  # map_public_ip_on_launch = true      # 제외
 }
 # 7. Nat용 EIP 단독 생서
-resource "aws-eip" "private" {
+resource "aws_eip" "private" {
   domain = "vpc"
   tags = {
-   Name = "ai-cp2-09-nat-eip"
+    Name = "ai-cp2-09-nat-eip"
   }
 }
 # 8. Nat 게이트 웨이
 resource "aws_nat_gateway" "private" {
   tags = {
-   Name = "ai-cp2-09-nat-gw"
+    Name = "ai-cp2-09-nat-gw"
   }
   # was/db => eip -> nat -> igw -> 인터넷
   # EIP 할당
@@ -65,9 +79,23 @@ resource "aws_nat_gateway" "private" {
   # NAT의 pull 행위는 IGW를 통해서 외부 인터넷으로 전달됨
   # IGW가 선행적으로 구성되어야 함
   depends_on = [
-   aws_internet_gateway.public
+    aws_internet_gateway.public
   ]
 }
 # 9. 라우트 테이블 (nat와 라우트 테이블 연결)
+resource "aws_route_table" "private" {
+  tags = {
+    Name = "ai-cp2-09-private-rt"
+  }
+  vpc_id = aws_vpc.ai-cp2-09-vpc.id
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_nat_gateway.private.id
+  }
+}
 # 10. 라우트 테이블과 프라이빗 서브넷 연결
+resource "aws_route_table_association" "private" {
+  subnet_id      = aws_subnet.private.id
+  route_table_id = aws_route_table.private.id
+}
 #---------------------------------------------
