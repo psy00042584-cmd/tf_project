@@ -64,11 +64,11 @@ resource "aws_security_group" "sg" {
     }
   }
   # 아웃바운드
-  egress = {
+  egress {
     protocol = "-1"
     from_port = 0
     to_port = 0
-    cidr_blocks =[ "0.0.0.0.0" ]
+    cidr_blocks =[ "0.0.0.0/0" ]
   }
 }
 # 3. Web -> Was Role 선언, 포트 8000 오픈, 엑세스 가능하도록 규정
