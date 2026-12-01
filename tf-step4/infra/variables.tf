@@ -15,3 +15,7 @@ variable "instance_type" {
 variable "key_name" {
   default = "ai-cp2-09-key"
 }
+# 4. 관리자 표식
+variable "my_id" {
+  default = "ai-cp2-09"
+}
