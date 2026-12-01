@@ -10,10 +10,21 @@ resource "aws_vpc" "ai-cp2-09-vpc" {
   enable_dns_hostnames = true
   enable_dns_support = true
 }
-# # 2. 서브넷 생성
-# resource "aws_subnet" "public" {
-  
-# }
+# 2. 서브넷 생성
+resource "aws_subnet" "public" {
+    # name tag
+ tags = {
+    Name = "ai-cp2-09-public-subnet"
+ } 
+ # 암묵적 의존성 -> 서브넷은 반드시 vpc 소속임 -> vpc 먼저 생성되어야함
+ vpc_id = aws_vpc.ai-cp2-09-vpc.id
+ # CIDR 가용영역 설정, VPC 보다 작게 구성, 10.0.1 고정하겠다 (24비트 고정 ) -> IP는 총 256개 가능함(0~255)
+ cidr_block = "10.0.1.0/"
+ # 가용 영역(AZ) 지정 (리전 + a|b|c|d) -> a동으로 저정 -> 서브ㅔㄴㅅ 1세트만 만들겠다의도
+ availability_zone = "ap-northeast-2a"
+ # 퍼블릭 IP 할당 될수 있다 -> map 형태로  관리하겠다
+ map_public_ip_on_launch = true
+}
 
 # # 3. IGW 생성
 # resource "aws_internet_gateway" "public" {
