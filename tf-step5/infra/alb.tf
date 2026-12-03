@@ -5,7 +5,7 @@
 # 1. LB 생성
 resource "aws_lb" "public" {
     load_balancer_type  = "application"
-    name                = "${local.project}-public-alb"
+    name                = "${local.project}-p-alb"
     internal            = false # 인터넷 경계, 인터넷 경계 트레픽
     # 보안 그룹
     security_groups = [ aws_security_group.public_alb.id ]
@@ -13,7 +13,7 @@ resource "aws_lb" "public" {
     # 반복문을 이용하여 표기 -> 전체는 [] 로 감싸서 자료구조 맞춤
     subnets = [ for subnet in aws_subnet.public: subnet.id ]
     tags = {
-        Name = "${local.project}-public-ALB"
+        Name = "${local.project}-p-ALB"
     }
 }
 # 2. LB가 주기적으로 대상 web EC2 상태를 체크하는 설정
@@ -63,7 +63,7 @@ resource "aws_lb_listener" "public_http" {
 # 4. LB 생성
 resource "aws_lb" "internal" {
     load_balancer_type  = "application"
-    name                = "${local.project}-internal-alb"
+    name                = "${local.project}-i-alb"
     internal            = true # 내부용
     # 보안 그룹
     security_groups = [ aws_security_group.internal_alb.id ]
@@ -71,7 +71,7 @@ resource "aws_lb" "internal" {
     # 반복문을 이용하여 표기 -> 전체는 [] 로 감싸서 자료구조 맞춤
     subnets = [ for subnet in aws_subnet.app: subnet.id ]
     tags = {
-        Name = "${local.project}-internal-ALB"
+        Name = "${local.project}-i-ALB"
     }
   
 }
