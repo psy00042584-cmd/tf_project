@@ -52,3 +52,67 @@ Github -> Github Action: CI /ArgoCD : CD -> ECR/EKS 관여
         - aws 전용 rds 서비스 사용 -> 생성시 대략 10분 전후로 소요됨
             - 한 번 만들면 재사용으로 활용
     - 향후 쿠버네티스로 대체되는 구조 고려
+
+# 구성도
+- 트래픽 이동 중심 표현 -> 'ec 앞에 오토스케일링, 로드 밸런서 배치된다, 멀티 AZ'
+```
+Internet (외부망, 퍼블릭, 인터넷)
+   │
+Public ALB (EIP, 도메인, 퍼블릿 서브넷)
+   │
+WEB Auto Scaling Group (ASG, 최소 2개 구성, 확장성 조건 명시, 최대 n개)
+├─ WEB EC2 / AZ-a (가용영역-a -> 서브넷 a존)
+└─ WEB EC2 / AZ-c (가용영역-c -> 서브넷 c존)
+   │
+Internal ALB (프라이빗 서브넷, web<->was, 로드밸런싱)
+   │
+WAS Auto Scaling Group
+├─ WAS EC2 / AZ-a
+└─ WAS EC2 / AZ-c
+   │
+RDS MySQL Multi-AZ (고가용성, db 용량이 부족 -> 자동증가 설정-> AWS RDS 자동 처리, 활성화 하면 적용)
+├─ Primary
+└─ Standby
+```
+- 네트워크 중심 구조 -> 멀티 AZ 고려 설계
+```
+ap-northeast-2a               ap-northeast-2c
+───────────────────────────────────────────────
+Public-A                       Public-C
+├─ Public ALB                  ├─ Public ALB
+└─ (-) Gateway-A               └─ (-) Gateway-C
+
+App-Private-A                  App-Private-C
+├─ WEB ASG                     ├─ WEB ASG
+├─ Internal ALB                ├─ Internal ALB
+└─ WAS ASG                     └─ WAS ASG
+
+DB-Private-A                   DB-Private-C
+└─ RDS Primary/Standby         └─ RDS Primary/Standby
+```
+
+
+# 인프라 코드
+```
+/tf-step5
+L infra
+    L [1]version.tf    : 복사 tf 버전
+    L [2]provide.tf    : 복사 aws 리전
+    L [3]variables.tf  : 복사 후 수정
+    L locals.tf     : 신규, 반복 값 세팅
+
+    L vpc.tf        : vpc, subnet, igw, nat gateway(x), route table/az, alb 연결, rds 연결
+    L sg.tf         : 보안 그룹, alb, web, internal alb, was, db
+    L alb.tf        : 로드밸런서 신규
+    L asg.tf        : 오토 스케일링 그룹 신규 -> 장애 발생시 대응 시나리오 반영 -> 조건 부여
+
+    
+
+
+
+    L outputs.tf       : 생성값, 변수등 출력
+    ```
+
+# 실행
+```
+terraform -chdir=./tf.step5/infra init
