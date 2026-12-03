@@ -16,7 +16,7 @@ locals {
     c = "${var.region}c"
   }
   # vpc cidr 추후 추가
-  pubilc_subnets = {
+  public_subnets = {
     a = "10.0.1.0/24"
     c = "10.0.2.0/24"
   }
