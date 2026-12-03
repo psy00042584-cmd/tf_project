@@ -57,6 +57,8 @@ Github -> Github Action: CI /ArgoCD : CD -> ECR/EKS 관여
 - 트래픽 이동 중심 표현 -> 'ec 앞에 오토스케일링, 로드 밸런서 배치된다, 멀티 AZ'
 ```
 Internet (외부망, 퍼블릭, 인터넷)
+   |
+  igw     (인터넷 게이트웨이) -> 멀티 az 설정
    │
 Public ALB (EIP, 도메인, 퍼블릿 서브넷)
    │
