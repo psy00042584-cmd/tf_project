@@ -136,4 +136,5 @@ resource "aws_autoscaling_policy" "was_cpu" {
           predefined_metric_type = "ASGAverageCPUUtilization"
         }
         target_value = 50
+    }
 }
