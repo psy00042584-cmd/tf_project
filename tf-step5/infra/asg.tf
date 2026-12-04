@@ -122,9 +122,18 @@ resource "aws_autoscaling_policy" "web_cpu" {
         }
         # EC2 2대 => 각각 사용량이 60%, 45% => 평균 => 50% 초과 => 경보, 로그 검토 => 증가시킴(빠르게)
         # EC2 2대 => 각각 사용량이 20% => 평균 20% => 50% 이하 => 경보, 로그 검토 => 감소시킴(보수적)
-        target_value = 
+        target_value = 50
     }
 }
 resource "aws_autoscaling_policy" "was_cpu" {
-  
+    name = "${local.project}-was-cpu-50"
+    autoscaling_group_name = aws_autoscaling_group.was.name
+    # 정책 타입: 목표 추적 방식으로 스케일링 처리
+    policy_type = "TargetTrackingScaling"
+    target_tracking_configuration {
+        # 평가기준
+        predefined_metric_specification {
+          predefined_metric_type = "ASGAverageCPUUtilization"
+        }
+        target_value = 50
 }
