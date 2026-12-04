@@ -22,8 +22,9 @@ data "aws_iam_policy_document" "ec2_assume"{
 resource "aws_iam_role" "ec2_role" {
     # 역할 명(고유해야함 -> 본인번호가 개입해야함)
     name = "${local.project}-ec2-ssm-role"
-    assume_role_policy = data.aws_ami_policy_document.ec2_assume.json
+    assume_role_policy = data.aws_iam_policy_document.ec2_assume.json
 }
+
 # 3. role(역할)에 정책을 연결 -> ssm 기능 추가
 resource "aws_iam_role_policy_attachment" "ssm" {
     role = aws_iam_role.ec2_role.name # 이름이 고유하기 때문에 가능
@@ -31,6 +32,7 @@ resource "aws_iam_role_policy_attachment" "ssm" {
     # arn:aws:서비스명:리전(공백):aws가 직접 관리한다:iam 권한 정책/정책명
     policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
+
 # 4. 프로필 요구 시 프로필 구성
 resource "aws_iam_instance_profile" "ec2_ssm" {
     # 역할
