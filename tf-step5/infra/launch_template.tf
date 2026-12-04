@@ -36,6 +36,36 @@ resource "aws_launch_template" "web" {
 #########################
 # was ec2
 #########################
-# resource "launch_template" "web" {
+resource "aws_launch_template" "was" {
+    name_prefix = "${local.project}-was-" 
+    image_id    = "data.aws.amazon_linux.id"
+    instance_type = var.instance_type      
+    vpc_security_group_ids = [ aws_security_group.was.id ] 
 
-# }
+    iam_instance_profile {
+        # 커스텀으로 구성한 role을 부여 => ec2 권한, ssm 권한을 가진 role
+        name = aws_iam_instance_profile.ec2_ssm.name
+    }
+
+    user_data = base64encode( templatefile("${path.module}/userdata-was.sh.tftpl",
+    { 
+        # rds 서비스를 통해서 동적으로 생성된
+        db_host =
+        db_port =
+        db_name =
+        db_user =
+     })
+    )
+    # 태그
+    tag_specifications {
+        resource_type = "instance"
+        # 기존 태그와 커스텀 내용을 병합하여 태그로 재구성
+        tags = merge( local.common_tags, {
+            Name = "${local.project}-WEB"
+            Tier = "web"
+        })
+    }
+    lifecycle {
+      create_before_destroy = true
+    }
+}
