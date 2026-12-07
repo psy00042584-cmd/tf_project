@@ -8,7 +8,19 @@ locals {
   # 퍼블릭 subnet의 az와 cidr 블럭 구성(반복)
   public_subnets = {
     for index, key in local.az_keys: key => {
-        az =
+        az = var.var.availability_zone[index]
+        cidr = var.var.public_subnets_cidrs[index]
     }
   }
+  # 출력 값
+#   public_subnets = {
+#     a = {
+#         as = "ap-northeast-2a"
+#         cidr = "10.0.1.0/24"
+#     }
+#   }
+    # app 서브넷
+    app_subnets =
+    # db 서브넷
+    db_subnets =
 }
