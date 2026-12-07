@@ -25,7 +25,23 @@ variable "was_desired_capacity" {
     type = number
 }
 variable "my_id" {
-    default = "ai-cp2-15"
+    default = "ai-cp2-09"
     description = "인프라 관리자/프로젝트 관리 구분값"
     type = string
+}
+# rds-mysql 섹션
+variable "db_instance_class" {
+  default = "db.t3.micro"
+  description = "DB 인스턴스 값"
+  type = string
+}
+variable "db_name" {
+  default = "appdb"
+  description = "초기 생성될 데이터 베이스 이름"
+  type = string
+}
+variable "db_username" {
+  default = "admin"
+  description = "RDS 관리자 명"
+  type = string
 }

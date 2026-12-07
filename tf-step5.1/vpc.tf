@@ -9,7 +9,6 @@ resource "aws_vpc" "main" {
 }
 
 # subnet
-# 1. public alb/nat(x) subnet -alb, nat gateway(x)
 resource "aws_subnet" "public" {
     for_each = local.public_subnets
     availability_zone = local.azs[each.key]
@@ -20,29 +19,42 @@ resource "aws_subnet" "public" {
     cidr_block = each.value
     map_public_ip_on_launch = true
 }
-# 2. private application subnet - web, internal alb, was
+
 resource "aws_subnet" "app" {
+    for_each = local.app_subnets
+    availability_zone = local.azs[each.key]
+    tags = {
+      Name = "${local.project}-app-${upper(each.key)}"
+    }
+    vpc_id = aws_vpc.main.id
+    cidr_block = each.value
+    map_public_ip_on_launch = false
+}
+
+# db/rds sub
+resource "aws_subnet" "db" {
     for_each = local.db_subnets
     availability_zone = local.azs[each.key]
     tags = {
-        Name = "${local.project}-db-${upper(each.key)}"
+      Name = "${local.project}-db-${upper(each.key)}"
     }
     vpc_id = aws_vpc.main.id
-    cidr_block = each.key
+    cidr_block = each.value
     map_public_ip_on_launch = false
 }
+
 # public igw
-resource "aws_internet_gateway" "public" {
+resource "aws_internal_gateway" "public" {
     tags = {
-      Name = "${local.project}-igw"
+        Name = "${local.project}-public-igw"
     }
     vpc_id = aws_vpc.main.id
 }
 
-# public route table
+# route table
 resource "aws_route_table" "public" {
     tags = {
-        Name = "${local.project}-public-rt"
+      Name = "${local.project}-public-rt"
     }
     vpc_id = aws_vpc.main.id
     route {
@@ -51,13 +63,14 @@ resource "aws_route_table" "public" {
     }
 }
 
-# public route table association
+# public route table asso
 resource "aws_route_table_association" "public" {
     for_each = aws_subnet.public
     subnet_id = each.value.id
     route_table_id = aws_route_table.public.id
 }
 
+# private route table
 resource "aws_route_table" "db" {
     tags = {
         Name = "${local.project}-db-rt"
@@ -65,8 +78,9 @@ resource "aws_route_table" "db" {
     vpc_id = aws_vpc.main.id
 }
 
+# private route table asso
 resource "aws_route_table_association" "db" {
     for_each = aws_subnet.db
-    subnet_id = each.value.id
+    subnet_id = each.value.my_id
     route_table_id = aws_route_table.db.id
 }

@@ -27,7 +27,7 @@ variable "was_desired_capacity" {
   type        = number
 }
 variable "my_id" {
-  default     = "ai-cp2-15"
+  default     = "ai-cp2-09"
   description = "인프라 관리자/프로젝트 관리 구분값"
   type        = string
 }

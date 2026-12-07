@@ -1,4 +1,4 @@
-# ALB 인바운드 80 포트
+# ALB 인바운드 80
 resource "aws_security_group" "public_alb" {
     vpc_id = aws_vpc.main.id
     name = "${local.project}-public-alb-sg"
@@ -10,17 +10,17 @@ resource "aws_security_group" "public_alb" {
         protocol = "tcp"
         from_port = 80
         to_port = 80
-        cidr_blocks = [ "0.0.0.0/0" ]
-        security_groups = [ aws_security_group.public_alb.id]
+        cidr_blocks = ["0.0.0.0/0"]
     }
     egress {
         protocol = "-1"
         from_port = 0
         to_port = 0
-        cidr_blocks = [ "0.0.0.0/0" ]
+        cidr_blocks = ["0.0.0.0/0"]
     }
 }
-# web: 인바운드 80 포트
+
+# web 인바운드 80
 resource "aws_security_group" "web" {
     vpc_id = aws_vpc.main.id
     name = "${local.project}-web-sg"
@@ -28,7 +28,7 @@ resource "aws_security_group" "web" {
       Name = "${local.project}-web-SG"
     }
     ingress {
-        description = "HTTP from public ALB"
+        description = "HTTP from pulic ALB"
         protocol = "tcp"
         from_port = 80
         to_port = 80
@@ -38,10 +38,11 @@ resource "aws_security_group" "web" {
         protocol = "-1"
         from_port = 0
         to_port = 0
-        cidr_blocks = [ "0.0.0.0/0" ]
+        cidr_blocks = ["0.0.0.0/0"]
     }
 }
-# internal ALB: 인바운드 8000 포트
+
+# internal ALB : 인바운드 8000
 resource "aws_security_group" "internal_alb" {
     vpc_id = aws_vpc.main.id
     name = "${local.project}-internal-alb-sg"
@@ -59,16 +60,16 @@ resource "aws_security_group" "internal_alb" {
         protocol = "-1"
         from_port = 0
         to_port = 0
-        cidr_blocks = [ "0.0.0.0/0" ]
+        cidr_blocks = ["0.0.0.0/0"]
     }
 }
 
-# was: 인바운드 80 포트
+# was 인바운드 8000 포트
 resource "aws_security_group" "was" {
     vpc_id = aws_vpc.main.id
     name = "${local.project}-was-sg"
     tags = {
-        Name = "${local.project}-was-sg"
+      Name = "${local.project}-was-SG"
     }
     ingress {
         description = "application traffic from internal alb"
@@ -81,15 +82,16 @@ resource "aws_security_group" "was" {
         protocol = "-1"
         from_port = 0
         to_port = 0
-        cidr_blocks = [ " 0.0.0.0/0" ]
+        cidr_blocks = ["0.0.0.0/0"]
     }
 }
-# rds 인바운드 3306
+
+# rds 인바운드 3306 포트
 resource "aws_security_group" "rds" {
     vpc_id = aws_vpc.main.id
     name = "${local.project}-rds-sg"
     tags = {
-      Name = "${local.project}-rds-sg"
+      Name = "${local.project}-rds-SG"
     }
     ingress {
         description = "mysql traffic(sql) from was"
@@ -102,6 +104,6 @@ resource "aws_security_group" "rds" {
         protocol = "-1"
         from_port = 0
         to_port = 0
-        cidr_blocks = [ "0.0.0.0/0" ]
+        cidr_blocks = ["0.0.0.0/0"]
     }
 }
