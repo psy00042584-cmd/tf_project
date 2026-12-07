@@ -25,7 +25,7 @@ variable "vpc_cidr" {
   type        = string
 }
 variable "availability_zone" {
-  default     = ["${aws_region}a","${aws_region}c"]
+  default     = ["ap-northeast-2a", "ap-northeast-2c"]
   description = "Multi AZ 구성에 사용할 가용 영역 2개"
   type        = list(string)
 }
