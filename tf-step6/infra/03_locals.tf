@@ -41,7 +41,7 @@ locals {
     Environment = var.environment
     ManageBy    = "Terraform"
   }
-}   
+}
 
 # EKS Cluser 관련 추가 정책등
 locals {
@@ -59,5 +59,13 @@ locals {
   eks_auto_mode_policies = {
     worker = "arn:aws:iam::aws:policy/AmazonEKSWorkerNodeMinimalPolicy"
     ecr    = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPullOnly"
+  }
+}
+
+# ECR 저장소 하나로 묶음 -> 반복
+locals {
+  ecr_repositories = {
+    web = aws_ecr_repository.web.name
+    was = aws_ecr_repository.was.name
   }
 }
