@@ -12,15 +12,31 @@ locals {
         cidr = var.var.public_subnets_cidrs[index]
     }
   }
-  # 출력 값
+# 출력 값
 #   public_subnets = {
 #     a = {
 #         as = "ap-northeast-2a"
 #         cidr = "10.0.1.0/24"
 #     }
 #   }
-    # app 서브넷
-    app_subnets =
+# app 서브넷
+app_subnets = {
+    for index, key in local.az_keys: key => {
+        az = var.availability_zone[index]
+        cidr = var.app_subnets_cidrs[index]
+    }
+}
     # db 서브넷
-    db_subnets =
+db_subnets = {
+    for index, key in local.az_keys: key => {
+        az = var.availability_zone[index]
+        cidr = var.db_subnets_cidrs[index]
+    }
+}
+# 공용 태그
+common_tags = {
+      Project     = var.project_name
+      Environment = var.environment
+      ManageBy    = "Terraform"
+    }
 }
