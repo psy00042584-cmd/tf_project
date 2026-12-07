@@ -160,9 +160,12 @@ L 스크립트 파일(bat|sh)     : 인프라 구성, 이미지 구성 등 연�
     - 클러스터 관리하고, 제어하기 위한 CLI 도구
     - pod/컨테이너 배포, 리소스 생성/삭제, 상태 조회, 로그 확인등 (외부에서 가능)
         ```
-            kubectl -> internet -> alb -> ingress -> api server(컨트롤 플레인 소속) ->...
+            kubectl(로컬 PC -> rest api전달됨(https)) -> internet -> alb -> ingress -> api server(컨트롤 플레인 소속) ->...
         ```
         - 현재 스크립트의 명령어에 따른 작업들이 배치되어 있음
+        - 큐브 컨트롤, 큐브커틀, 쿠베씨티엘
+        - k8s(k (ubernete) s) -> 8글자 생략, kube
+        - 어원 => 조타수/항해사(그리스어)
 2. 테라폼을 이용하여서 인프라구성
 3. 쿠버네티스 관련 app.yaml.tpl 작성
 
