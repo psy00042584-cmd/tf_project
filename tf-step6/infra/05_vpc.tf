@@ -1,53 +1,92 @@
-# vpc
+# ───────────────────────────
+# VPC
+# ───────────────────────────
 resource "aws_vpc" "main" {
-  cidr_block           = "10.0.0.0/16"
+  cidr_block           = var.vpc_cidr
   enable_dns_hostnames = true
   enable_dns_support   = true
   tags = {
-    Name = "${locals.cluster_name}-vpc"
+    Name = "${local.cluster_name}-vpc"
   }
 }
-##################################
-# igw
+
+# ───────────────────────────
+# IGW
+# ───────────────────────────
 resource "aws_internet_gateway" "public" {
   tags = {
-    Name = "${locals.cluster_name}-igw"
+    Name = "${local.cluster_name}-igw"
   }
   vpc_id = aws_vpc.main.id
 }
 
-
-
-######################################
-# subnet
+# ───────────────────────────
+# subet
+# ───────────────────────────
 resource "aws_subnet" "public" {
-  for_each          = locals.public_subnets
+  # 멀티 az (2개)
+  for_each          = local.public_subnets
   availability_zone = each.value.az
-  tags = {
-    Name = "${locals.cluster_name}-public-${upper(each.key)}"
-    # 커스텀 태그 표시 -> 쿠버네티스 식별
-    kubernetes.io/role/elb = "1"
-  }
-  vpc_id                  = aws_vpc.main.id
-  cidr_block              = each.value
+  cidr_block        = each.value.cidr
+  vpc_id            = aws_vpc.main.id
   map_public_ip_on_launch = true # public
+  tags = {
+    Name = "${local.cluster_name}-public-${upper(each.key)}"
+    # 커스텀 태그 표시 -> 쿠버네티스 식별
+    "kubernetes.io/role/alb" = "1"
+  }
+}
+resource "aws_subnet" "app" {
+  for_each          = local.app_subnets
+  availability_zone = each.value.az
+  cidr_block              = each.value.cidr
+  vpc_id                  = aws_vpc.main.id  
+  map_public_ip_on_launch = false # private
+  tags = {
+    Name = "${local.cluster_name}-app-${upper(each.key)}"
+    # 커스텀 태그 표시 -> 쿠버네티스 식별
+    "kubernetes.io/role/internal-alb" = "1"
+  }  
+}
+resource "aws_subnet" "db" {
+  for_each          = local.db_subnets
+  availability_zone = each.value.az
+  cidr_block              = each.value.cidr
+  vpc_id                  = aws_vpc.main.id  
+  map_public_ip_on_launch = false # private
+  tags = {
+    Name = "${local.cluster_name}-db-${upper(each.key)}"
+  }  
 }
 
-#######################################
-# nat gateway
-resource "aws_nat_gateway" "nat" {
-  for_each      = locals.az_keys # a존, c존 각각 nat할당
-  allocation_id = aws_eip.nat[each.key].id
-  subnet_id     = aws_subnet.public[each.key].id
+# ───────────────────────────
+# nat gatway
+# ───────────────────────────
+resource "aws_eip" "nat" {
+  for_each = aws_subnet.public
+  domain   = "vpc"
   tags = {
-    Name = "${locals.cluster_name}-nat-gw-${upper(each.key)}"
+    Name = "${local.cluster_name}-nat-eip-${upper(each.key)}"
+  }
+  depends_on = [ aws_internet_gateway.public ]
+}
+
+resource "aws_nat_gateway" "nat" {
+  for_each      = aws_subnet.public
+  allocation_id = aws_eip.nat[each.key].id
+  subnet_id     = each.value.id
+  tags = {
+    Name = "${local.cluster_name}-nat-gw-${upper(each.key)}"
   }
   depends_on = [
     aws_internet_gateway.public
   ]
 }
-#########################################
+
+# ───────────────────────────
 # route table/association
+# ───────────────────────────
+# public
 resource "aws_route_table" "public" {
   tags = {
     Name = "${local.cluster_name}-public-rt"
@@ -58,34 +97,45 @@ resource "aws_route_table" "public" {
     gateway_id = aws_internet_gateway.public.id
   }
 }
+# 5. public route table association
 resource "aws_route_table_association" "public" {
-  for_each       = aws_subnet.public
-  subnet_id      = each.value.id
+  # public 서브넷이 az 지원으로 2개로 변경되었음 -> 대응
+  for_each       = aws_subnet.public # 동적으로 2개 생성되어 있음
+  subnet_id      = each.value.id     # 서브넷은 각각(a,c)
   route_table_id = aws_route_table.public.id
 }
 
 # app
 resource "aws_route_table" "app" {
+  for_each = aws_subnet.app
   tags = {
-    Name = "${locals.cluster_name}-app-rt"
+    Name = "${local.cluster_name}-private-rt-${upper(each.key)}"
   }
-  vpc_id = aws_vpc.main.id 
+  vpc_id = aws_vpc.main.id
+  # az별로 라우트테이블과 nat 연결
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_nat_gateway.nat[each.key].id
+  }
 }
+# 9. private route table association
 resource "aws_route_table_association" "app" {
   for_each       = aws_subnet.app
   subnet_id      = each.value.id
-  route_table_id = aws_route_table.app.id
+  route_table_id = aws_route_table.app[each.key].id
 }
 
 # db
 resource "aws_route_table" "db" {
+  for_each = aws_subnet.db
   tags = {
-    Name = "${locals.cluster_name}-db-rt"
+    Name = "${local.cluster_name}-db-rt"
   }
   vpc_id = aws_vpc.main.id 
 }
+# 11. private route table association
 resource "aws_route_table_association" "db" {
   for_each       = aws_subnet.db
   subnet_id      = each.value.id
-  route_table_id = aws_route_table.db.id
+  route_table_id = aws_route_table.db[each.key].id
 }
