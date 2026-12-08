@@ -12,7 +12,7 @@ variable "environment" {
   type        = string
 }
 variable "project_name" {
-  default     = "ai-cp2-15-eks-auto"
+  default     = "ai-cp2-09-eks-auto"
   description = "리소스에 적용한 프로젝트명"
   type        = string
 }

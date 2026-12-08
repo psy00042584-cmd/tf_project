@@ -32,7 +32,7 @@ output "rds_port" {
   value = aws_db_instance.mysql.port
 }
 output "rds_db_name" {
-  value = var.db_name
+  value = var.db_name   
 }
 # 비번-> 시크릿 관리자의 arn 정보 출력
 output "rds_master_secret_arn" {
