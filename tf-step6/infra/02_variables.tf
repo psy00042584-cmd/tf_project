@@ -2,7 +2,7 @@
 # 공통 환경 변수
 # ───────────────────────────
 variable "aws_region" {
-  default     = "ap-northeast-2"
+  default     = "us-west-2"
   description = "AWS내 구성된 인프라의 리전"
   type        = string
 }
@@ -26,7 +26,7 @@ variable "vpc_cidr" {
   type        = string
 }
 variable "availability_zones" {
-  default     = ["ap-northeast-2a", "ap-northeast-2c"]
+  default     = ["us-west-2a", "us-west-2c"]
   description = "Multi AZ 구성에 사용할 가용 영역 2개"
   type        = list(string)
 }

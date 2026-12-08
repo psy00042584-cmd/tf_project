@@ -13,8 +13,8 @@ set "INFRA_DIR=%ROOT_DIR%\infra"
 if not defined APP_NAMESPACE set "APP_NAMESPACE=ai-cp2-09"
 if not defined IMAGE_TAG set "IMAGE_TAG=k8s-auto"
 
-set "SECRET_JSON_FILE=%TEMP%\ai-cp2-15-rds-secret-%RANDOM%.json"
-set "DB_ENV_FILE=%TEMP%\ai-cp2-15-rds-env-%RANDOM%.txt"
+set "SECRET_JSON_FILE=%TEMP%\ai-cp2-09-rds-secret-%RANDOM%.json"
+set "DB_ENV_FILE=%TEMP%\ai-cp2-09-rds-env-%RANDOM%.txt"
 
 rem ============================================================
 rem [0/7] 필수 프로그램 및 실행 환경 검사
