@@ -93,6 +93,9 @@ metadata:
   name: web                                           # 리소스명 web, pod 관리
   namespace: ${APP_NAMESPACE}                         # 리소스가 속할 네임스페이스
 spec:
+                                                      # 가용 영역 (AZ)간에 pod 개수 차이가 절대 1개 이상 벌어지면 안된다
+                                                      # 조건이 맞지 않으면 신규 pod를 만들지 말아라
+                                                      # A동, C동의 pod 개수에 대한 편차 조절 규칙
   replicas: 2                                         # Deployment가 초기 구성할 목표 pod 개수
   selector:                                           # 대상들중에 서칭
     matchLabels:                                      # 라벨이 일치해야한다
@@ -104,8 +107,9 @@ spec:
         tier: frontend                                # 티어 라벨 frontend   -> 계층 식별용
     spec:                                             # pod 스펙 (컨테이너, 스케줄링) 설정
       topologySpreadConstraints:                      # pod 가공 영역에서 분산에 대한 스케줄링
-        - maxSkew: 1                                  # 분산계산 시 편차의 최대 수
+        - maxSkew: 1                                  # 분산계산 시 편차의 최대 수 -> 1개 이상 벌어지면 안된다
           minDomains: 2                               # 분산게산을 할 때 최소 적격(가용가능한) pod의 수(domain수)
+                                                      # AZ가 최소 2개 이상 살아있고, 스케줄이 가능한 상태일 때 계산 시작
           topologyKey: topology.kubernetes.io/zone    # node를 AZ를 분산 기준으로 사용하겠다
           whenUnsatisfiable: DoNotSchedule            # 분산 조건을 만족을 못하면 신규 pod로 배치 보류
           labelSelector:                              # 대상 pod를 찾기 위해 라벨을 이용하여 특정
