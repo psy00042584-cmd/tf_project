@@ -2,7 +2,7 @@
 # tf 전체에서 사용한 변수 정의
 ####################################
 variable "region" {
-  default     = "ap-northeast-2"
+  default     = "us-west-2"
   description = "AWS내 구성된 인프라의 리전"
   type        = string
 }

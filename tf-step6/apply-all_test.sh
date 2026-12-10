@@ -17,7 +17,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Terraform 코드가 들어 있는 디렉터리를 지정
 INFRA_DIR="${ROOT_DIR}/infra"
 # Kubernetes Namespace 이름을 결정 : ${변수:-기본값}
-APP_NAMESPACE="${APP_NAMESPACE:-ai-cp2-15}"
+APP_NAMESPACE="${APP_NAMESPACE:-ai-cp2-09}"
 # Docker 이미지 태그를 결정
 # WEB_REPO:v3-auto, WAS_REPO:v3-auto 등 구성
 # Git commit SHA나 빌드 번호를 태그로 사용하는 경우도 다수 존재 -> 해시값

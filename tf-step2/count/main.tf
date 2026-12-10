@@ -77,7 +77,7 @@ data "aws_ami" "amazon_linux" {
     values = ["x86_64"]
   }
 }
-resource "aws_instance" "ai-cp2-15-ec2" {
+resource "aws_instance" "ai-cp2-09-ec2" {
   # 명시적으로 선언 => ec2 만들기 전에 보안그룹이 먼저 생성된다!!
   depends_on = [ aws_security_group.ai-cp2-09-sg ]
   tags = {

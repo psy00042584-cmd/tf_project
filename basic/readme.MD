@@ -50,14 +50,14 @@ Changes to Outputs:
                 ]
             },
         ]
-      + id       = "ap-northeast-2"
+      + id       = "us-west-2"
       + ids      = [
           + "subnet-049c8f72bb109a11e",
           + "subnet-0cc79271aae2ac523",
           + "subnet-0928223142a64ef05",
           + "subnet-011432f9b62dee9b6",
         ]
-      + region   = "ap-northeast-2"
+      + region   = "us-west-2"
       + tags     = null
       + timeouts = null
     }

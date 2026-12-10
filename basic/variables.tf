@@ -2,7 +2,7 @@
 # 1. 인프라가 구성될 기본 리전 값을 변수로 정의
 variable "region"{
     # 서울 리전
-    default = "ap-northeast-2"
+    default = "us-west-2"
 }
 
 # 1. 인프라가 구성될 기본 리전 값을 변수로 정의
